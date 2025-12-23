@@ -10,7 +10,33 @@ import {WithMixins} from "./apply-mixins.js";
 const DEFAULT_API_BASE_PATH = '/api/v1';
 const RETRY_COUNT = 2;
 
-type Credentials = Record<string, string | number>;
+enum GrantType {
+	ClientCredentials = 'client_credentials',
+	PasswordCredentials = 'password',
+	SessionCredentials = 'session_token',
+	RefreshCredentials = 'refresh',
+}
+type ClientCredentials = {
+	client_id: string;
+	client_secret: string;
+	scope?: string;
+	session_uuid?: string;
+};
+type PasswordCredentials = {
+	username: string;
+	password: string;
+	auth_token?: string;
+	scope?: string;
+	session_uuid?: string;
+};
+type SessionCredentials = {
+	session_token: string;
+}
+type RefreshCredentials = {
+	refresh_token: string;
+}
+
+type Credentials = ClientCredentials | PasswordCredentials | SessionCredentials | RefreshCredentials;
 
 type AuthToken = {
 	refresh_token: string;
@@ -35,12 +61,27 @@ class ShotgunApiClientBase {
 	debug?: boolean;
 	apiBasePath: string;
 
+	private readonly _grant_type: GrantType;
 	private _token: AuthToken | null;
 
 	constructor({ siteUrl, credentials, debug, apiBasePath = DEFAULT_API_BASE_PATH }: { siteUrl: string; credentials: Credentials; debug?: boolean; apiBasePath?: string }) {
 		this.siteUrl = siteUrl;
 
 		this.credentials = credentials;
+		this._grant_type = GrantType.ClientCredentials;
+		if ("client_id" in credentials || "client_secret" in credentials) {
+			this._grant_type = GrantType.ClientCredentials;
+		}
+		else if ("username" in credentials || "password" in credentials) {
+			this._grant_type = GrantType.PasswordCredentials;
+		}
+		else if ("session_token" in credentials) {
+			this._grant_type = GrantType.SessionCredentials;
+		}
+		else if ("refresh_token" in credentials) {
+			this._grant_type = GrantType.RefreshCredentials;
+		}
+
 		this._token = null;
 		this.debug = debug;
 
@@ -69,7 +110,10 @@ class ShotgunApiClientBase {
 				'Accept': 'application/json',
 				'Content-Type': 'application/x-www-form-urlencoded',
 			},
-			body: qs.stringify(credentials, {})
+			body: qs.stringify({
+				...credentials,
+				'grant_type': this._grant_type
+			}, {})
 		});
 
 		if (!resp.ok) {
@@ -98,7 +142,7 @@ class ShotgunApiClientBase {
 		let url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
 		url.search = qs.stringify({
 			refresh_token: token.refresh_token,
-			grant_type: 'refresh',
+			grant_type: GrantType.RefreshCredentials,
 		});
 
 		let resp = await this.fetchWithRetry(url, {
@@ -241,3 +285,4 @@ export default ShotgunApiClient;
 export {
 	ShotgunApiClient,
 };
+
