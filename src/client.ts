@@ -7,7 +7,7 @@ import mixins from './client/index.js';
 import {RequestError} from './error.js';
 import {WithMixins} from "./apply-mixins.js";
 
-const DEFAULT_API_BASE_PATH = '/api/v1';
+const DEFAULT_API_BASE_PATH = '/api/v1.1';
 const RETRY_COUNT = 2;
 
 enum GrantType {
