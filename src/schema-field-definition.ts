@@ -10,24 +10,24 @@ type SchemaFieldDefinitionBody = {
 
 class SchemaFieldDefinition {
 	static DATA_TYPES = [
-	'calculated',
-	'checkbox',
-	'currency',
-	'date',
-	'date_time',
-	'duration',
-	'entity',
-	'float',
-	'footage',
-	'list',
-	'multi_entity',
-	'number',
-	'percent',
-	'status_list',
-	'text',
-	'timecode',
-	'url',
-	'uuid',
+		'calculated',
+		'checkbox',
+		'currency',
+		'date',
+		'date_time',
+		'duration',
+		'entity',
+		'float',
+		'footage',
+		'list',
+		'multi_entity',
+		'number',
+		'percent',
+		'status_list',
+		'text',
+		'timecode',
+		'url',
+		'uuid',
 	];
 
 	dataType?: string;
@@ -39,7 +39,7 @@ class SchemaFieldDefinition {
 		if (!body)
 			return;
 
-		let { data_type, properties } = body;
+		const { data_type, properties } = body;
 
 		this.setDataType(data_type);
 		this.setProperties(properties);
@@ -53,7 +53,7 @@ class SchemaFieldDefinition {
 
 	setProperties(properties: SchemaProperty[] | Record<string, unknown>): void {
 		if (Array.isArray(properties)) {
-			for (let p of properties) {
+			for (const p of properties) {
 				this.properties[p.property_name] = p.value;
 			}
 			return;
@@ -68,9 +68,9 @@ class SchemaFieldDefinition {
 	}
 
 	toBody(): { data_type: string | undefined; properties: SchemaProperty[], project_id?: number } {
-		let data_type = this.dataType;
-		let properties: SchemaProperty[] = [];
-		for (let k in this.properties) {
+		const data_type = this.dataType;
+		const properties: SchemaProperty[] = [];
+		for (const k in this.properties) {
 			properties.push({
 				property_name: k,
 				value: this.properties[k],

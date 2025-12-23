@@ -6,7 +6,7 @@
  * @return {Object} Created entity.
  */
 const entityCreate = async function(this: any, { entity, data }: { entity: string; data: Record<string, unknown> }): Promise<unknown> {
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/entity/${entity}`,
 		body: data

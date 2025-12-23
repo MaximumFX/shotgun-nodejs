@@ -8,7 +8,7 @@
  * @return {Object} Entity information.
  */
 const entityRead = async function(this: any, { entity, entityId, fields, options }: { entity: string; entityId: number; fields?: string[] | string; options?: Record<string, unknown> }): Promise<unknown> {
-	let query: Record<string, unknown> = {};
+	const query: Record<string, unknown> = {};
 
 	if (Array.isArray(fields))
 		fields = fields.join(',');
@@ -19,7 +19,7 @@ const entityRead = async function(this: any, { entity, entityId, fields, options
 		query.options = options;
 	}
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path: `/entity/${entity}/${entityId}`,
 		query,

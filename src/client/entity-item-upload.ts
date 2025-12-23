@@ -20,7 +20,7 @@ const entityItemUpload = async function(this: any, { entity, entityId, fieldName
 	path += '/_upload';
 
 	// Get upload link
-	let uploadMetadata = await this.request({
+	const uploadMetadata = await this.request({
 		method: 'GET',
 		path,
 		query: { filename: targetFileName },
@@ -35,8 +35,8 @@ const entityItemUpload = async function(this: any, { entity, entityId, fieldName
 
 	// If upload link is not AWS, then API makes guess on the host.
 	// Wrong in test and private environments. Apply correction if needed.
-	let uploadUrl = new URL(uploadMetadata.links.upload);
-	let siteUrl = new URL(this.siteUrl);
+	const uploadUrl = new URL(uploadMetadata.links.upload);
+	const siteUrl = new URL(this.siteUrl);
 	if (uploadUrl.hostname === siteUrl.hostname) {
 		uploadUrl.protocol = siteUrl.protocol;
 		uploadUrl.port = siteUrl.port;
@@ -53,17 +53,17 @@ const entityItemUpload = async function(this: any, { entity, entityId, fieldName
 	const fetchFn = globalThis.fetch.bind(globalThis);
 
 	// Upload file
-	let uploadResp = await fetchFn(uploadUrl, {
+	const uploadResp = await fetchFn(uploadUrl, {
 		method: 'PUT',
 		headers: {
 			'Content-Type': uploadFileBlob.type || 'application/octet-stream',
-			'Content-Size': uploadFileBlob.size?.toString() ?? ""
+			'Content-Size': uploadFileBlob.size?.toString() ?? ''
 		},
 		body: uploadFileBlob as unknown as Blob, // Ignore type and size
 	});
 
 	if (!uploadResp.ok) {
-		let reason = await uploadResp.text();
+		const reason = await uploadResp.text();
 		throw new Error(`Error uploading file: ${reason}`);
 	}
 

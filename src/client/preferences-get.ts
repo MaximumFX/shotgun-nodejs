@@ -8,11 +8,11 @@ const preferencesGet = async function(this: any, { names }: { names: string[] | 
 	if (!Array.isArray(names)) names = [names];
 	names = names.filter(Boolean).join(',');
 
-	let query = {
+	const query = {
 		prefs: names
 	};
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path: '/preferences',
 		query,

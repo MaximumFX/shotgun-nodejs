@@ -15,11 +15,11 @@ const schemaGet = async function(this: any, { entity, isFieldsWanted, projectId 
 		}
 	}
 
-	let query: Record<string, unknown> = {};
+	const query: Record<string, unknown> = {};
 	if (projectId)
 		query.project_id = projectId;
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path,
 		query,

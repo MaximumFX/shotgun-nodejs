@@ -30,12 +30,12 @@ class PaginatedRecordResponse<T = unknown> {
 	}
 
 	async getNext({ client }: { client: RequestClient }): Promise<PaginatedRecordResponse<T> | undefined> {
-		let path = this.links.next;
+		const path = this.links.next;
 		return this._get({ path, client });
 	}
 
 	async getPrev({ client }: { client: RequestClient }): Promise<PaginatedRecordResponse<T> | undefined> {
-		let path = this.links.prev;
+		const path = this.links.prev;
 		return this._get({ path, client });
 	}
 
@@ -43,7 +43,7 @@ class PaginatedRecordResponse<T = unknown> {
 		if (!path)
 			return;
 
-		let out = new PaginatedRecordResponse(await client.request({
+		const out = new PaginatedRecordResponse(await client.request({
 			path,
 			skipBasePathPrepend: true
 		}) as PaginatedRecordParams<T>);

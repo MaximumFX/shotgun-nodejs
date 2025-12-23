@@ -13,12 +13,12 @@ const schemaFieldUpdate = async function(this: any, { entity, fieldName, schemaF
 	if (!(schemaFieldDefinition instanceof SchemaFieldDefinition))
 		schemaFieldDefinition = new SchemaFieldDefinition(schemaFieldDefinition);
 
-	let body = schemaFieldDefinition.toBody();
+	const body = schemaFieldDefinition.toBody();
 
 	if (projectId)
 		body.project_id = projectId;
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'PUT',
 		path: `/schema/${entity}/fields/${fieldName}`,
 		body,

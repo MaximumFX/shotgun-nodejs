@@ -5,7 +5,7 @@ import * as util from 'node:util';
 import mixins from './client/index.js';
 
 import {RequestError} from './error.js';
-import {WithMixins} from "./apply-mixins.js";
+import {WithMixins} from './apply-mixins.js';
 
 const DEFAULT_API_BASE_PATH = '/api/v1.1';
 const RETRY_COUNT = 2;
@@ -69,16 +69,16 @@ class ShotgunApiClientBase {
 
 		this.credentials = credentials;
 		this._grant_type = GrantType.ClientCredentials;
-		if ("client_id" in credentials || "client_secret" in credentials) {
+		if ('client_id' in credentials || 'client_secret' in credentials) {
 			this._grant_type = GrantType.ClientCredentials;
 		}
-		else if ("username" in credentials || "password" in credentials) {
+		else if ('username' in credentials || 'password' in credentials) {
 			this._grant_type = GrantType.PasswordCredentials;
 		}
-		else if ("session_token" in credentials) {
+		else if ('session_token' in credentials) {
 			this._grant_type = GrantType.SessionCredentials;
 		}
-		else if ("refresh_token" in credentials) {
+		else if ('refresh_token' in credentials) {
 			this._grant_type = GrantType.RefreshCredentials;
 		}
 
@@ -100,11 +100,11 @@ class ShotgunApiClientBase {
 	}
 
 	async connect(credentials: Credentials = this.credentials): Promise<AuthToken> {
-		let { siteUrl, apiBasePath } = this;
+		const { siteUrl, apiBasePath } = this;
 
-		let url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
+		const url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
 
-		let resp = await this.fetchWithRetry(url, {
+		const resp = await this.fetchWithRetry(url, {
 			method: 'POST',
 			headers: {
 				'Accept': 'application/json',
@@ -117,8 +117,8 @@ class ShotgunApiClientBase {
 		});
 
 		if (!resp.ok) {
-			let respBody = await resp.text();
-			let errorResp = new RequestError({ respBody });
+			const respBody = await resp.text();
+			const errorResp = new RequestError({ respBody });
 			throw new Error(`Error getting connect response: ${errorResp}`);
 		}
 
@@ -134,18 +134,18 @@ class ShotgunApiClientBase {
 	}
 
 	async refreshToken(): Promise<AuthToken> {
-		let { siteUrl, apiBasePath, token } = this;
+		const { siteUrl, apiBasePath, token } = this;
 
 		if (!token)
 			return await this.connect();
 
-		let url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
+		const url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
 		url.search = qs.stringify({
 			refresh_token: token.refresh_token,
 			grant_type: GrantType.RefreshCredentials,
 		});
 
-		let resp = await this.fetchWithRetry(url, {
+		const resp = await this.fetchWithRetry(url, {
 			method: 'POST',
 			headers: {
 				'Accept': 'application/json',
@@ -155,8 +155,8 @@ class ShotgunApiClientBase {
 
 		if (!resp.ok) {
 
-			let respBody = await resp.text();
-			let errorResp = new RequestError({ respBody });
+			const respBody = await resp.text();
+			const errorResp = new RequestError({ respBody });
 			throw new Error(`Error getting refresh token response: ${errorResp}`);
 		}
 
@@ -175,7 +175,7 @@ class ShotgunApiClientBase {
 		if (!token)
 			return false;
 
-		let jwtPayload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+		const jwtPayload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
 
 		return (Date.now() / 1000) > jwtPayload.exp;
 	}
@@ -192,7 +192,7 @@ class ShotgunApiClientBase {
 	}
 
 	async requestRaw({ method = 'GET', path, headers, query, body, requestId, skipBasePathPrepend }: RequestParams): Promise<Response> {
-		let { siteUrl, apiBasePath, debug } = this;
+		const { siteUrl, apiBasePath, debug } = this;
 
 		if (!path)
 			path = '/';
@@ -206,14 +206,14 @@ class ShotgunApiClientBase {
 		if (!headers)
 			headers = {};
 
-		let inHeaders = headers;
+		const inHeaders = headers;
 		headers = Object.assign({
 			'Accept': 'application/json',
 			'Content-Type': 'application/json',
 			'Authorization': await this.getAuthorizationHeader(),
 		}, inHeaders);
 
-		let url = new URL(path, siteUrl);
+		const url = new URL(path, siteUrl);
 		if (query)
 			url.search = qs.stringify(query);
 
@@ -227,11 +227,11 @@ class ShotgunApiClientBase {
 	}
 
 	async request(params: RequestParams): Promise<any> {
-		let { debug } = this;
-		let { method, path } = params;
+		const { debug } = this;
+		const { method, path } = params;
 
-		let requestId = Math.random().toString(36).substr(2);
-		let resp = await this.requestRaw({ ...params, requestId });
+		const requestId = Math.random().toString(36).substr(2);
+		const resp = await this.requestRaw({ ...params, requestId });
 
 		let respBody;
 		try {
@@ -250,7 +250,7 @@ class ShotgunApiClientBase {
 	}
 
 	async fetchWithRetry(...args: Parameters<typeof fetch>): Promise<Response> {
-		let { debug } = this;
+		const { debug } = this;
 		const fetchFn = this.getFetch();
 
 		return retry(
@@ -258,7 +258,7 @@ class ShotgunApiClientBase {
 				if (debug)
 					console.log(`Request attempt #${attemptNumber}`);
 
-				let resp = await fetchFn(...args);
+				const resp = await fetchFn(...args);
 				if (attemptNumber <= RETRY_COUNT && (resp.status >= 500 || resp.status === 0)) {
 					throw new Error('Force-trigger retry');
 				}

@@ -5,11 +5,11 @@
  * @return {Object[]} Mapped request results.
  */
 const entityBatch = async function(this: any, { requests }: { requests: unknown[] }): Promise<unknown[]> {
-	let body = {
+	const body = {
 		requests
 	};
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: '/entity/_batch/',
 		body,

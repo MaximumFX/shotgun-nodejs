@@ -6,7 +6,7 @@
  * @return {Object} Revived entity.
  */
 const entityRevive = async function(this: any, { entity, entityId }: { entity: string; entityId: number }): Promise<unknown> {
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/entity/${entity}/${entityId}`,
 		query: {

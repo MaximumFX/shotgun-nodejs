@@ -11,9 +11,9 @@ const schemaFieldCreate = async function(this: any, { entity, schemaFieldDefinit
 	if (!(schemaFieldDefinition instanceof SchemaFieldDefinition))
 		schemaFieldDefinition = new SchemaFieldDefinition(schemaFieldDefinition);
 
-	let body = schemaFieldDefinition.toBody();
+	const body = schemaFieldDefinition.toBody();
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/schema/${entity}/fields`,
 		body,

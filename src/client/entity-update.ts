@@ -7,7 +7,7 @@
  * @return {Object} Updated entity.
  */
 const entityUpdate = async function(this: any, { entity, entityId, data }: { entity: string; entityId: number; data: Record<string, unknown> }): Promise<unknown> {
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'PUT',
 		path: `/entity/${entity}/${entityId}`,
 		body: data

@@ -14,7 +14,7 @@ import { PaginatedRecordResponse } from '../paginated-record-response.js';
  * @return {PaginatedRecordResponse} Query results.
  */
 const entitySearch = async function(this: any, { entity, filters, fields, sort, pageSize, pageNumber }: { entity: string; filters: Record<string, unknown> | unknown[]; fields?: string[] | string; sort?: string[] | string; pageSize?: number; pageNumber?: number }): Promise<PaginatedRecordResponse> {
-	let query: Record<string, unknown> = {
+	const query: Record<string, unknown> = {
 		page: {
 			size: pageSize || 500,
 			number: pageNumber || 1,
@@ -31,11 +31,11 @@ const entitySearch = async function(this: any, { entity, filters, fields, sort, 
 	if (sort)
 		query.sort = sort;
 
-	let contentType = Array.isArray(filters) ? 'array' : 'hash';
+	const contentType = Array.isArray(filters) ? 'array' : 'hash';
 
-	let body = { filters };
+	const body = { filters };
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/entity/${entity}/_search`,
 		headers: {

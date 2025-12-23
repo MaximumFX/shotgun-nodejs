@@ -13,7 +13,7 @@ import { PaginatedRecordResponse } from '../paginated-record-response.js';
  * @return {PaginatedRecordResponse} Targered partial response.
  */
 const entityReadAll = async function(this: any, { entity, filter, fields, sort, pageSize, pageNumber, options }: { entity: string; filter?: Record<string, unknown>; fields?: string[] | string; sort?: string[] | string; pageSize?: number; pageNumber?: number; options?: Record<string, unknown> }): Promise<PaginatedRecordResponse> {
-	let query: Record<string, unknown> = {
+	const query: Record<string, unknown> = {
 		page: {
 			size: pageSize || 500,
 			number: pageNumber || 1,
@@ -21,7 +21,7 @@ const entityReadAll = async function(this: any, { entity, filter, fields, sort, 
 	};
 
 	if (filter) {
-		for (let k in filter) {
+		for (const k in filter) {
 			query[`filter[${k}]`] = filter[k];
 		}
 	}
@@ -40,7 +40,7 @@ const entityReadAll = async function(this: any, { entity, filter, fields, sort, 
 		query.options = options;
 	}
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path: `/entity/${entity}`,
 		query,
