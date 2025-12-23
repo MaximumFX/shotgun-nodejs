@@ -13,7 +13,7 @@ A companion CLI can be found at https://github.com/shotgunsoftware/shotgrid-node
 
 ### Using as a library
 ```javascript
-const { ShotgunApiClient } = require('shotgun-nodejs');
+import ShotgunApiClient from 'shotgun-nodejs';
 
 (async function() {
 	let shotgun = new ShotgunApiClient({
