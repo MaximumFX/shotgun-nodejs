@@ -6,8 +6,7 @@
  * @param  {number}  [options.projectId]      - Project associated with entity.
  * @return {Object} Schema (fields) definition.
  */
-const schemaGet = async function({ entity, isFieldsWanted, projectId }) {
-
+const schemaGet = async function(this: any, { entity, isFieldsWanted, projectId }: { entity?: string; isFieldsWanted?: boolean; projectId?: number }): Promise<unknown> {
 	let path = '/schema';
 	if (entity) {
 		path += `/${entity}`;
@@ -16,7 +15,7 @@ const schemaGet = async function({ entity, isFieldsWanted, projectId }) {
 		}
 	}
 
-	let query = {};
+	let query: Record<string, unknown> = {};
 	if (projectId)
 		query.project_id = projectId;
 
@@ -28,4 +27,7 @@ const schemaGet = async function({ entity, isFieldsWanted, projectId }) {
 	return respBody.data;
 };
 
-module.exports = schemaGet;
+export default schemaGet;
+export {
+	schemaGet,
+};

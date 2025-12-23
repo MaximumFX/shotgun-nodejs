@@ -1,4 +1,4 @@
-const { PaginatedRecordResponse } = require('../paginated-record-response');
+import { PaginatedRecordResponse } from '../paginated-record-response.js';
 
 /**
  * Read multiple entities.
@@ -12,9 +12,8 @@ const { PaginatedRecordResponse } = require('../paginated-record-response');
  * @param  {Object}       [options.options]    - Request option settings.
  * @return {PaginatedRecordResponse} Targered partial response.
  */
-const entityReadAll = async function({ entity, filter, fields, sort, pageSize, pageNumber, options }) {
-
-	let query = {
+const entityReadAll = async function(this: any, { entity, filter, fields, sort, pageSize, pageNumber, options }: { entity: string; filter?: Record<string, unknown>; fields?: string[] | string; sort?: string[] | string; pageSize?: number; pageNumber?: number; options?: Record<string, unknown> }): Promise<PaginatedRecordResponse> {
+	let query: Record<string, unknown> = {
 		page: {
 			size: pageSize || 500,
 			number: pageNumber || 1,
@@ -50,4 +49,7 @@ const entityReadAll = async function({ entity, filter, fields, sort, pageSize, p
 	return new PaginatedRecordResponse(respBody);
 };
 
-module.exports = entityReadAll;
+export default entityReadAll;
+export {
+	entityReadAll,
+};

@@ -6,8 +6,7 @@
  * @param  {Object} options.data     - Entity data.
  * @return {Object} Updated entity.
  */
-const entityUpdate = async function({ entity, entityId, data }) {
-
+const entityUpdate = async function(this: any, { entity, entityId, data }: { entity: string; entityId: number; data: Record<string, unknown> }): Promise<unknown> {
 	let respBody = await this.request({
 		method: 'PUT',
 		path: `/entity/${entity}/${entityId}`,
@@ -16,4 +15,7 @@ const entityUpdate = async function({ entity, entityId, data }) {
 	return respBody.data;
 };
 
-module.exports = entityUpdate;
+export default entityUpdate;
+export {
+	entityUpdate,
+};

@@ -1,4 +1,4 @@
-const { PaginatedRecordResponse } = require('../paginated-record-response');
+import { PaginatedRecordResponse } from '../paginated-record-response.js';
 
 /**
  * Query entities with complex filters.
@@ -13,9 +13,8 @@ const { PaginatedRecordResponse } = require('../paginated-record-response');
  * @param  {number}       [options.pageNumber] - Position in list of items to start querying from.
  * @return {PaginatedRecordResponse} Query results.
  */
-const entitySearch = async function({ entity, filters, fields, sort, pageSize, pageNumber }) {
-
-	let query = {
+const entitySearch = async function(this: any, { entity, filters, fields, sort, pageSize, pageNumber }: { entity: string; filters: Record<string, unknown> | unknown[]; fields?: string[] | string; sort?: string[] | string; pageSize?: number; pageNumber?: number }): Promise<PaginatedRecordResponse> {
+	let query: Record<string, unknown> = {
 		page: {
 			size: pageSize || 500,
 			number: pageNumber || 1,
@@ -49,4 +48,7 @@ const entitySearch = async function({ entity, filters, fields, sort, pageSize, p
 	return new PaginatedRecordResponse(respBody);
 };
 
-module.exports = entitySearch;
+export default entitySearch;
+export {
+	entitySearch,
+};

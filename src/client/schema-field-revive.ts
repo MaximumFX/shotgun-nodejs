@@ -5,8 +5,7 @@
  * @param  {string} options.fieldName - Target field name.
  * @return {Object} Operation response data.
  */
-const schemaFieldRevive = async function({ entity, fieldName }) {
-
+const schemaFieldRevive = async function(this: any, { entity, fieldName }: { entity: string; fieldName: string }): Promise<unknown> {
 	let respBody = await this.request({
 		method: 'POST',
 		path: `/schema/${entity}/fields/${fieldName}?revive=true`,
@@ -14,4 +13,7 @@ const schemaFieldRevive = async function({ entity, fieldName }) {
 	return respBody;
 };
 
-module.exports = schemaFieldRevive;
+export default schemaFieldRevive;
+export {
+	schemaFieldRevive,
+};
