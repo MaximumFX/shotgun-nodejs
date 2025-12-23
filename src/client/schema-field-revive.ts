@@ -6,11 +6,10 @@
  * @return {Object} Operation response data.
  */
 const schemaFieldRevive = async function(this: any, { entity, fieldName }: { entity: string; fieldName: string }): Promise<unknown> {
-	let respBody = await this.request({
+	return await this.request({
 		method: 'POST',
 		path: `/schema/${entity}/fields/${fieldName}?revive=true`,
 	});
-	return respBody;
 };
 
 export default schemaFieldRevive;

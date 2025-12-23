@@ -6,11 +6,10 @@
  * @return {Object} Request result.
  */
 const entityDelete = async function(this: any, { entity, entityId }: { entity: string; entityId: number }): Promise<unknown> {
-	let respBody = await this.request({
+	return await this.request({
 		method: 'DELETE',
 		path: `/entity/${entity}/${entityId}`,
 	});
-	return respBody;
 };
 
 export default entityDelete;
