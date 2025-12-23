@@ -1,19 +1,45 @@
-const fetch = require('node-fetch');
-const qs = require('qs');
-const retry = require('async-retry');
-const util = require('util');
-const mixins = require('./client/index');
+import fetch, {Response} from 'node-fetch';
+import qs from 'qs';
+import retry from 'async-retry';
+import * as util from 'node:util';
+import mixins from './client/index.js';
 
-const { RequestError } = require('./error');
+import {RequestError} from './error.js';
+import {WithMixins} from "./apply-mixins.js";
 
 const DEFAULT_API_BASE_PATH = '/api/v1';
 const RETRY_COUNT = 2;
 
-class ShotgunApiClient {
+type Credentials = Record<string, string | number>;
 
-	constructor({ siteUrl, credentials, debug, apiBasePath = DEFAULT_API_BASE_PATH }) {
+type AuthToken = {
+	refresh_token: string;
+	access_token: string;
+	token_type: string;
+	[key: string]: unknown;
+};
 
+type RequestParams = {
+	method?: string;
+	path?: string;
+	headers?: Record<string, string>;
+	query?: Record<string, string | number | boolean>;
+	body?: BodyInit;
+	requestId?: string;
+	skipBasePathPrepend?: boolean;
+};
+
+class ShotgunApiClientBase {
+	siteUrl: string;
+	credentials: Credentials;
+	debug?: boolean;
+	apiBasePath: string;
+
+	private _token: AuthToken | null;
+
+	constructor({ siteUrl, credentials, debug, apiBasePath = DEFAULT_API_BASE_PATH }: { siteUrl: string; credentials: Credentials; debug?: boolean; apiBasePath?: string }) {
 		this.siteUrl = siteUrl;
+
 		this.credentials = credentials;
 		this._token = null;
 		this.debug = debug;
@@ -24,40 +50,38 @@ class ShotgunApiClient {
 		this.apiBasePath = apiBasePath;
 	}
 
-	get token() {
+	get token(): AuthToken | null {
 		return this._token;
 	}
 
-	set token(val) {
+	set token(val: AuthToken | null) {
 		this._token = val;
 	}
 
-	async connect(credentials = this.credentials) {
-
+	async connect(credentials: Credentials = this.credentials): Promise<AuthToken> {
 		let { siteUrl, apiBasePath } = this;
 
 		let url = new URL(`${siteUrl}${apiBasePath}/auth/access_token`);
-		// @NOTE Should they be cleared from memory at this time?
-		url.search = qs.stringify(credentials);
 
 		let resp = await this.fetchWithRetry(url, {
 			method: 'POST',
 			headers: {
 				'Accept': 'application/json',
-			}
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: qs.stringify(credentials, {})
 		});
 
 		if (!resp.ok) {
-
 			let respBody = await resp.text();
 			let errorResp = new RequestError({ respBody });
 			throw new Error(`Error getting connect response: ${errorResp}`);
 		}
 
-		let body;
+		let body: AuthToken;
 		try {
 			body = await resp.json();
-		} catch (err) {
+		} catch (err: any) {
 			throw new Error(`Error parsing connect response: ${err.message}`);
 		}
 
@@ -65,8 +89,7 @@ class ShotgunApiClient {
 		return body;
 	}
 
-	async refreshToken() {
-
+	async refreshToken(): Promise<AuthToken> {
 		let { siteUrl, apiBasePath, token } = this;
 
 		if (!token)
@@ -93,10 +116,10 @@ class ShotgunApiClient {
 			throw new Error(`Error getting refresh token response: ${errorResp}`);
 		}
 
-		let body;
+		let body: AuthToken;
 		try {
 			body = await resp.json();
-		} catch (err) {
+		} catch (err: any) {
 			throw new Error(`Error parsing refresh token response: ${err.message}`);
 		}
 
@@ -104,8 +127,7 @@ class ShotgunApiClient {
 		return body;
 	}
 
-	tokenExpired(token) {
-
+	tokenExpired(token?: string): boolean {
 		if (!token)
 			return false;
 
@@ -114,8 +136,7 @@ class ShotgunApiClient {
 		return (Date.now() / 1000) > jwtPayload.exp;
 	}
 
-	async getAuthorizationHeader() {
-
+	async getAuthorizationHeader(): Promise<string> {
 		let { token } = this;
 
 		if (!token || this.tokenExpired(token.refresh_token))
@@ -126,8 +147,7 @@ class ShotgunApiClient {
 		return `${token.token_type} ${token.access_token}`;
 	}
 
-	async requestRaw({ method = 'GET', path, headers, query, body, requestId, skipBasePathPrepend }) {
-
+	async requestRaw({ method = 'GET', path, headers, query, body, requestId, skipBasePathPrepend }: RequestParams): Promise<Response> {
 		let { siteUrl, apiBasePath, debug } = this;
 
 		if (!path)
@@ -159,12 +179,10 @@ class ShotgunApiClient {
 		if (debug)
 			console.log('Sending request', requestId, url.href, util.inspect({ method, headers, body }, false, Infinity, true));
 
-		let resp = await this.fetchWithRetry(url, { method, headers, body });
-		return resp;
+		return await this.fetchWithRetry(url, {method, headers, body});
 	}
 
-	async request(params) {
-
+	async request(params: RequestParams): Promise<any> {
 		let { debug } = this;
 		let { method, path } = params;
 
@@ -187,16 +205,16 @@ class ShotgunApiClient {
 		return respBody;
 	}
 
-	async fetchWithRetry(...args) {
-
+	async fetchWithRetry(...args: Parameters<typeof fetch>): Promise<Response> {
 		let { debug } = this;
+		const fetchFn = this.getFetch();
 
 		return retry(
 			async (fnBail, attemptNumber) => {
 				if (debug)
 					console.log(`Request attempt #${attemptNumber}`);
 
-				let resp = await fetch(...args);
+				let resp = await fetchFn(...args);
 				if (attemptNumber <= RETRY_COUNT && (resp.status >= 500 || resp.status === 0)) {
 					throw new Error('Force-trigger retry');
 				}
@@ -207,13 +225,19 @@ class ShotgunApiClient {
 			}
 		);
 	}
+
+	getFetch(): (input: unknown, init?: unknown) => Promise<any> {
+		if (typeof globalThis.fetch === 'function') {
+			return globalThis.fetch.bind(globalThis) as (input: unknown, init?: unknown) => Promise<any>;
+		}
+
+		throw new Error('Fetch API is not available. Provide a global fetch implementation.');
+	}
 }
 
-// We remove require-all from dependencies as the were using fs
-// that is not supported in the browser.
-Object.assign(ShotgunApiClient.prototype, mixins);
+class ShotgunApiClient extends WithMixins(ShotgunApiClientBase, mixins) {}
 
-module.exports = {
-	default: ShotgunApiClient,
+export default ShotgunApiClient;
+export {
 	ShotgunApiClient,
 };
