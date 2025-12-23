@@ -1,5 +1,4 @@
-import fetch from 'node-fetch';
-import { fromBuffer } from 'file-type';
+import {fromBuffer} from 'file-type';
 
 /**
  * Upload an entity item
