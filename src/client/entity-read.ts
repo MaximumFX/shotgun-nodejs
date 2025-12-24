@@ -7,9 +7,8 @@
  * @param  {Object}       [options.options] - Request option settings.
  * @return {Object} Entity information.
  */
-const entityRead = async function({ entity, entityId, fields, options }) {
-
-	let query = {};
+const entityRead = async function(this: any, { entity, entityId, fields, options }: { entity: string; entityId: number; fields?: string[] | string; options?: Record<string, unknown> }): Promise<unknown> {
+	const query: Record<string, unknown> = {};
 
 	if (Array.isArray(fields))
 		fields = fields.join(',');
@@ -20,7 +19,7 @@ const entityRead = async function({ entity, entityId, fields, options }) {
 		query.options = options;
 	}
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path: `/entity/${entity}/${entityId}`,
 		query,
@@ -28,4 +27,7 @@ const entityRead = async function({ entity, entityId, fields, options }) {
 	return respBody.data;
 };
 
-module.exports = entityRead ;
+export default entityRead;
+export {
+	entityRead,
+};

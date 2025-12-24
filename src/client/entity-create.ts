@@ -5,9 +5,8 @@
  * @param  {Object} options.data   - Entity data.
  * @return {Object} Created entity.
  */
-const entityCreate = async function({ entity, data }) {
-
-	let respBody = await this.request({
+const entityCreate = async function(this: any, { entity, data }: { entity: string; data: Record<string, unknown> }): Promise<unknown> {
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/entity/${entity}`,
 		body: data
@@ -15,4 +14,7 @@ const entityCreate = async function({ entity, data }) {
 	return respBody.data;
 };
 
-module.exports = entityCreate;
+export default entityCreate;
+export {
+	entityCreate,
+};

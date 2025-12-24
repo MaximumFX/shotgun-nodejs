@@ -4,13 +4,12 @@
  * @param  {Object} options.requests - List of requests to batch.
  * @return {Object[]} Mapped request results.
  */
-const entityBatch = async function({ requests }) {
-
-	let body = {
+const entityBatch = async function(this: any, { requests }: { requests: unknown[] }): Promise<unknown[]> {
+	const body = {
 		requests
 	};
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: '/entity/_batch/',
 		body,
@@ -18,4 +17,7 @@ const entityBatch = async function({ requests }) {
 	return respBody.data;
 };
 
-module.exports = entityBatch;
+export default entityBatch;
+export {
+	entityBatch,
+};

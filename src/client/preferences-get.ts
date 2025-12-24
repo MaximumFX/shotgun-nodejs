@@ -4,16 +4,15 @@
  * @param  {string} options.names - List of preference names.
  * @return {Object} Hash table of preferences.
  */
-const preferencesGet = async function({ names }) {
-
+const preferencesGet = async function(this: any, { names }: { names: string[] | string }): Promise<Record<string, unknown>> {
 	if (!Array.isArray(names)) names = [names];
 	names = names.filter(Boolean).join(',');
 
-	let query = {
+	const query = {
 		prefs: names
 	};
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'GET',
 		path: '/preferences',
 		query,
@@ -21,4 +20,7 @@ const preferencesGet = async function({ names }) {
 	return respBody.data;
 };
 
-module.exports = preferencesGet;
+export default preferencesGet;
+export {
+	preferencesGet,
+};

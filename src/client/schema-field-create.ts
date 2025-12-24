@@ -1,4 +1,4 @@
-const { SchemaFieldDefinition } = require('../schema-field-definition');
+import { SchemaFieldDefinition } from '../schema-field-definition.js';
 
 /**
  * Create an entity schema field.
@@ -7,14 +7,13 @@ const { SchemaFieldDefinition } = require('../schema-field-definition');
  * @param  {SchemaFieldDefinition} options.schemaFieldDefinition - Field definition.
  * @return {Object} Schema (fields) definition.
  */
-const schemaFieldCreate = async function({ entity, schemaFieldDefinition }) {
-
+const schemaFieldCreate = async function(this: any, { entity, schemaFieldDefinition }: { entity: string; schemaFieldDefinition: SchemaFieldDefinition | ConstructorParameters<typeof SchemaFieldDefinition>[0] }): Promise<unknown> {
 	if (!(schemaFieldDefinition instanceof SchemaFieldDefinition))
 		schemaFieldDefinition = new SchemaFieldDefinition(schemaFieldDefinition);
 
-	let body = schemaFieldDefinition.toBody();
+	const body = schemaFieldDefinition.toBody();
 
-	let respBody = await this.request({
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/schema/${entity}/fields`,
 		body,
@@ -22,4 +21,7 @@ const schemaFieldCreate = async function({ entity, schemaFieldDefinition }) {
 	return respBody.data;
 };
 
-module.exports = schemaFieldCreate;
+export default schemaFieldCreate;
+export {
+	schemaFieldCreate,
+};

@@ -5,13 +5,14 @@
  * @param  {number} options.entityId - Target entity ID.
  * @return {Object} Request result.
  */
-const entityDelete = async function({ entity, entityId }) {
-
-	let respBody = await this.request({
+const entityDelete = async function(this: any, { entity, entityId }: { entity: string; entityId: number }): Promise<unknown> {
+	return await this.request({
 		method: 'DELETE',
 		path: `/entity/${entity}/${entityId}`,
 	});
-	return respBody;
 };
 
-module.exports = entityDelete;
+export default entityDelete;
+export {
+	entityDelete,
+};

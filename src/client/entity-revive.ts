@@ -5,9 +5,8 @@
  * @param  {number} options.entityId  - Target entity ID.
  * @return {Object} Revived entity.
  */
-const entityRevive = async function({ entity, entityId }) {
-
-	let respBody = await this.request({
+const entityRevive = async function(this: any, { entity, entityId }: { entity: string; entityId: number }): Promise<unknown> {
+	const respBody = await this.request({
 		method: 'POST',
 		path: `/entity/${entity}/${entityId}`,
 		query: {
@@ -17,4 +16,7 @@ const entityRevive = async function({ entity, entityId }) {
 	return respBody.data;
 };
 
-module.exports = entityRevive;
+export default entityRevive;
+export {
+	entityRevive,
+};
